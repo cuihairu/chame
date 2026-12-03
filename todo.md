@@ -8,7 +8,7 @@
 
 - [x] AUDIT-P3-1 [P3] 日志脱敏词表与分词的漏网形态 — `core/logging/redact.go`:词表补 `keystore`/`passphrase`/`credentials`/`wif`,`splitKey` 增加「大写串末字母起新词」边界,`HTTPAuth`→`http`+`auth`;新增 handler 级+splitter 级回归(旧码实测漏 `HTTPAuth`/`HTTPAuthorization`),34 包 ok
 
-- [ ] AUDIT-P3-2 [P3] 远端签名客户端接受明文 `http://` 无任何警告
+- [x] AUDIT-P3-2 [P3] 远端签名客户端接受明文 `http://` 无任何警告 — `infrastructure/signer/remote/remote.go` `validEndpoint`:非 loopback 的 `http://` 直接拒绝(`InvalidConfiguration`,拨号前失败),`https://` 不受限;loopback 判定 `127.0.0.0/8` + `[::1]` + `localhost`;新增 `TestNewRejectsPlaintextHTTPOffLoopback`/`TestValidEndpointSchemes`,34 包 ok + `make examples` exit 0
 
 - [ ] AUDIT-P3-3 [P3] txload `/api/faults` 请求体无上限
 

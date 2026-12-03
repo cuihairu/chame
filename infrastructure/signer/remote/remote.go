@@ -19,7 +19,8 @@
 // learns what the service may sign before the first request. The pinned
 // allow-list is enforced locally on every Sign call: a request outside it
 // never leaves the process, and neither does a scheme the descriptor does
-// not list.
+// not list. Plaintext http:// is accepted only for loopback endpoints;
+// anything reachable off-host must use https://.
 //
 // The package is stdlib-only (ADR-0001): net/http over JSON, no chain SDKs
 // and no chain crypto. Signatures arrive as opaque bytes.
@@ -313,7 +314,10 @@ func statusError(op string, status int, body errorBody) error {
 	}
 }
 
-// validEndpoint rejects URLs the HTTP client cannot dial.
+// validEndpoint rejects URLs the HTTP client cannot dial, and keeps
+// plaintext http:// on loopback only: a non-loopback http:// endpoint
+// would carry the payload, the signature, and the bearer token across
+// the network in the clear (spec §12.4).
 func validEndpoint(raw string) error {
 	if raw == "" {
 		return cherrs.New(cherrs.InvalidConfiguration, "signer.remote.describe",
@@ -324,7 +328,23 @@ func validEndpoint(raw string) error {
 		return cherrs.New(cherrs.InvalidConfiguration, "signer.remote.describe",
 			"service url is not a valid http(s) endpoint")
 	}
+	if u.Scheme == "http" && !loopbackHost(u.Hostname()) {
+		return cherrs.New(cherrs.InvalidConfiguration, "signer.remote.describe",
+			"plaintext http:// is only allowed on loopback; use https:// for a remote signing service")
+	}
 	return nil
+}
+
+// loopbackHost reports whether the host is a loopback IP or the
+// conventional loopback name.
+func loopbackHost(host string) bool {
+	if strings.EqualFold(host, "localhost") {
+		return true
+	}
+	if ip := net.ParseIP(host); ip != nil {
+		return ip.IsLoopback()
+	}
+	return false
 }
 
 // withDefault substitutes def for a zero duration.

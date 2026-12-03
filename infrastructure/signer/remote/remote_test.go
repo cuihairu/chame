@@ -193,6 +193,49 @@ func TestNewRejectsMissingURL(t *testing.T) {
 	}
 }
 
+// TestNewRejectsPlaintextHTTPOffLoopback pins the transport guard: the
+// payload, the signature, and the bearer token must not cross a
+// non-loopback network in the clear.
+func TestNewRejectsPlaintextHTTPOffLoopback(t *testing.T) {
+	for _, raw := range []string{
+		"http://signing.example.com/v1",
+		"http://10.0.0.5/signer",
+		"http://192.168.1.10:8443",
+		"http://[::198.51.100.1]/v1",
+		"ws://signing.example.com",
+	} {
+		_, err := New(context.Background(), Config{URL: raw})
+		if err == nil {
+			t.Errorf("New(%q): err = nil, want a configuration error", raw)
+			continue
+		}
+		if cat, ok := cherrs.CategoryOf(err); !ok || cat != cherrs.InvalidConfiguration {
+			t.Errorf("New(%q): category = %v, want InvalidConfiguration", raw, cat)
+		}
+	}
+}
+
+// TestValidEndpointSchemes separates the loopback rule from scheme and
+// host validation, so a future edit to either side shows up here.
+func TestValidEndpointSchemes(t *testing.T) {
+	for _, raw := range []string{
+		"http://127.0.0.1:8443", "http://localhost:8443",
+		"http://[::1]:8443", "https://signing.example.com",
+	} {
+		if err := validEndpoint(raw); err != nil {
+			t.Errorf("validEndpoint(%q): %v, want nil", raw, err)
+		}
+	}
+	for _, raw := range []string{
+		"http://signing.example.com", "http://10.1.2.3",
+		"http://[::ffff:8.8.8.8]",
+	} {
+		if err := validEndpoint(raw); err == nil {
+			t.Errorf("validEndpoint(%q): nil, want a rejection", raw)
+		}
+	}
+}
+
 func TestSignRoundTrip(t *testing.T) {
 	svc := newService()
 	c := newClient(t, svc, Config{})
