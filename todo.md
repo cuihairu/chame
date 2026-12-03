@@ -1,5 +1,17 @@
 # Chame TODO
 
+## 对抗审查发现(2026-12-03)
+
+> 2026-12-03 外部对抗审查(只读,结论:需返工)。逐条带 file:line 证据;报告在旗舰 scratch `audit-reports/chame.md`。
+
+- [ ] AUDIT-IRON [P1] 全局铁律①注释语言 FAIL:27 个文件,70 行中文注释(2026-12-03 对抗审查,发现 ①)
+
+- [ ] AUDIT-P3-1 [P3] 日志脱敏词表与分词的漏网形态
+
+- [ ] AUDIT-P3-2 [P3] 远端签名客户端接受明文 `http://` 无任何警告
+
+- [ ] AUDIT-P3-3 [P3] txload `/api/faults` 请求体无上限
+
 规格来源：[docs/design/chame-spec.md](docs/design/chame-spec.md)。验收以实际证据为准：每项完成条目保留一条证据行（commit hash + 测试数）。
 
 ## 仓库事务
