@@ -4,13 +4,15 @@
 
 > 2026-12-03 外部对抗审查(只读,结论:需返工)。逐条带 file:line 证据;报告在旗舰 scratch `audit-reports/chame.md`。
 
-- [x] AUDIT-IRON [P1] 全局铁律①注释语言 FAIL:27 个文件,70 行中文注释(2026-12-03 对抗审查,发现 ①) — 27 文件中文注释全部改写为英文(保留 § 引文),`capability_test.go:33` 非法名测试数据非注释不属违规;34 包 ok / 554 测试,gofmt+vet 干净
+**本区 4 条已闭环(2026-12-03):IRON + P3-1~P3-3 全部修复,每条独立 commit。**
 
-- [x] AUDIT-P3-1 [P3] 日志脱敏词表与分词的漏网形态 — `core/logging/redact.go`:词表补 `keystore`/`passphrase`/`credentials`/`wif`,`splitKey` 增加「大写串末字母起新词」边界,`HTTPAuth`→`http`+`auth`;新增 handler 级+splitter 级回归(旧码实测漏 `HTTPAuth`/`HTTPAuthorization`),34 包 ok
+- [x] AUDIT-IRON [P1] 全局铁律①注释语言 FAIL:27 个文件,70 行中文注释(2026-12-03 对抗审查,发现 ①) — 7779662,27 文件中文注释全部改写为英文(保留 § 引文),`capability_test.go:33` 非法名测试数据非注释不属违规;34 包 ok / 554 测试,gofmt+vet 干净
 
-- [x] AUDIT-P3-2 [P3] 远端签名客户端接受明文 `http://` 无任何警告 — `infrastructure/signer/remote/remote.go` `validEndpoint`:非 loopback 的 `http://` 直接拒绝(`InvalidConfiguration`,拨号前失败),`https://` 不受限;loopback 判定 `127.0.0.0/8` + `[::1]` + `localhost`;新增 `TestNewRejectsPlaintextHTTPOffLoopback`/`TestValidEndpointSchemes`,34 包 ok + `make examples` exit 0
+- [x] AUDIT-P3-1 [P3] 日志脱敏词表与分词的漏网形态 — 2476ef0,`core/logging/redact.go`:词表补 `keystore`/`passphrase`/`credentials`/`wif`,`splitKey` 增加「大写串末字母起新词」边界,`HTTPAuth`→`http`+`auth`;新增 handler 级+splitter 级回归(旧码实测漏 `HTTPAuth`/`HTTPAuthorization`),34 包 ok
 
-- [x] AUDIT-P3-3 [P3] txload `/api/faults` 请求体无上限 — `tools/txload/http.go`:`io.LimitReader` 封顶 4KiB(`maxFaultBody`),超限回 413;新增 `TestHandlerFaultsBodyLimit`(超限合法 JSON 旧码实测返回 200),34 包 ok + `make examples` exit 0
+- [x] AUDIT-P3-2 [P3] 远端签名客户端接受明文 `http://` 无任何警告 — 48c2be4,`infrastructure/signer/remote/remote.go` `validEndpoint`:非 loopback 的 `http://` 直接拒绝(`InvalidConfiguration`,拨号前失败),`https://` 不受限;loopback 判定 `127.0.0.0/8` + `[::1]` + `localhost`;新增 `TestNewRejectsPlaintextHTTPOffLoopback`/`TestValidEndpointSchemes`,34 包 ok + `make examples` exit 0
+
+- [x] AUDIT-P3-3 [P3] txload `/api/faults` 请求体无上限 — 70f8c6e,`tools/txload/http.go`:`io.LimitReader` 封顶 4KiB(`maxFaultBody`),超限回 413;新增 `TestHandlerFaultsBodyLimit`(超限合法 JSON 旧码实测返回 200),34 包 ok + `make examples` exit 0
 
 规格来源：[docs/design/chame-spec.md](docs/design/chame-spec.md)。验收以实际证据为准：每项完成条目保留一条证据行（commit hash + 测试数）。
 
