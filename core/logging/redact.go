@@ -25,6 +25,13 @@ var secretWords = map[string]bool{
 	"private":       true,
 	"apikey":        true,
 	"api_key":       true,
+	// Wallet and credential containers: a keystore file, a
+	// passphrase that opens one, a credentials blob, and a WIF private
+	// key all name secret material.
+	"keystore":    true,
+	"passphrase":  true,
+	"credentials": true,
+	"wif":         true,
 }
 
 // redactingHandler scrubs records before they reach the wrapped handler:
@@ -124,8 +131,10 @@ func isSecretKey(key string) bool {
 }
 
 // splitKey splits a field key into lowercase words: separators
-// (".-_/: ") and lower-to-upper transitions both break words, so
-// "private_key", "privateKey" and "private key" yield the same list.
+// (".-_/: ") and case transitions both break words, so "private_key",
+// "privateKey" and "private key" yield the same list. An uppercase run
+// followed by a lowercase letter breaks before the run's last letter, so
+// acronym-prefixed keys split too ("HTTPAuth" -> "http", "auth").
 func splitKey(key string) []string {
 	var words []string
 	var cur strings.Builder
@@ -139,7 +148,15 @@ func splitKey(key string) []string {
 	for i := 0; i < len(key); i++ {
 		c := key[i]
 		switch {
-		case c >= 'a' && c <= 'z', c >= '0' && c <= '9':
+		case c >= 'a' && c <= 'z':
+			// The uppercase run ends here and its last letter starts
+			// the new word ("HTTPAuth" -> "http" + "Auth").
+			if prev >= 'A' && prev <= 'Z' && cur.Len() > 1 {
+				s := cur.String()
+				words = append(words, strings.ToLower(s[:len(s)-1]))
+				cur.Reset()
+				cur.WriteByte(prev)
+			}
 			cur.WriteByte(c)
 		case c >= 'A' && c <= 'Z':
 			if prev >= 'a' && prev <= 'z' {

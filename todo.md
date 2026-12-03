@@ -6,7 +6,7 @@
 
 - [x] AUDIT-IRON [P1] 全局铁律①注释语言 FAIL:27 个文件,70 行中文注释(2026-12-03 对抗审查,发现 ①) — 27 文件中文注释全部改写为英文(保留 § 引文),`capability_test.go:33` 非法名测试数据非注释不属违规;34 包 ok / 554 测试,gofmt+vet 干净
 
-- [ ] AUDIT-P3-1 [P3] 日志脱敏词表与分词的漏网形态
+- [x] AUDIT-P3-1 [P3] 日志脱敏词表与分词的漏网形态 — `core/logging/redact.go`:词表补 `keystore`/`passphrase`/`credentials`/`wif`,`splitKey` 增加「大写串末字母起新词」边界,`HTTPAuth`→`http`+`auth`;新增 handler 级+splitter 级回归(旧码实测漏 `HTTPAuth`/`HTTPAuthorization`),34 包 ok
 
 - [ ] AUDIT-P3-2 [P3] 远端签名客户端接受明文 `http://` 无任何警告
 

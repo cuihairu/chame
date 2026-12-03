@@ -98,6 +98,35 @@ func TestRedactingHandlerScrubsSecretFields(t *testing.T) {
 	}
 }
 
+// TestRedactingHandlerScrubsAcronymAndWordlistKeys pins the second line
+// of defense over the Secret type: the shapes an adversarial review
+// found slipping through the wordlist and the splitter.
+func TestRedactingHandlerScrubsAcronymAndWordlistKeys(t *testing.T) {
+	cap := &captureHandler{}
+	logger := slog.New(Redacting(cap))
+	logger.Info("op",
+		slog.String("HTTPAuth", "Bearer xyz"),
+		slog.String("HTTPAuthorization", "Bearer abc"),
+		slog.String("keystore", `{"enc": ...}`),
+		slog.String("keystore_passphrase", "correct horse"),
+		slog.String("credentials", "user:pass"),
+		slog.String("wif", "L1abc..."),
+		slog.String("keyboard", "keep"),
+	)
+	for _, key := range []string{"HTTPAuth", "HTTPAuthorization", "keystore", "keystore_passphrase", "credentials", "wif"} {
+		for _, v := range cap.values(key) {
+			if v != "[redacted]" {
+				t.Errorf("%s leaked %q", key, v)
+			}
+		}
+	}
+	for _, v := range cap.values("keyboard") {
+		if v != "keep" {
+			t.Errorf("keyboard leaked %q", v)
+		}
+	}
+}
+
 func TestRedactingHandlerScrubsNestedGroups(t *testing.T) {
 	cap := &captureHandler{}
 	logger := slog.New(Redacting(cap))
@@ -193,6 +222,13 @@ func TestSplitKey(t *testing.T) {
 		{"PASSWORD", []string{"password"}},
 		{"rpc_url", []string{"rpc", "url"}},
 		{"monkey", []string{"monkey"}},
+		// Acronym-prefixed keys break at the last capital: the acronym
+		// is one word, the trailing word is the other.
+		{"HTTPAuth", []string{"http", "auth"}},
+		{"HTTPAuthorization", []string{"http", "authorization"}},
+		{"APIKey", []string{"api", "key"}},
+		{"Authorization", []string{"authorization"}},
+		{"token1", []string{"token"}},
 		{"", nil},
 	}
 	for _, tc := range cases {
@@ -211,7 +247,16 @@ func TestSplitKey(t *testing.T) {
 }
 
 func TestIsSecretKey(t *testing.T) {
-	for _, key := range []string{"password", "private_key", "apiKey", "token", "secret", "seed", "mnemonic", "authorization", "auth", "private", "apikey", "key", "keys"} {
+	for _, key := range []string{
+		"password", "private_key", "apiKey", "token", "secret", "seed",
+		"mnemonic", "authorization", "auth", "private", "apikey", "key",
+		"keys",
+		// Wordlist additions for wallet and credential containers.
+		"keystore", "passphrase", "credentials", "wif",
+		// Acronym-prefixed compounds: the acronym alone must not mask
+		// the trailing secret word.
+		"HTTPAuth", "HTTPAuthorization", "APIKey", "keystorePassphrase",
+	} {
 		if !isSecretKey(key) {
 			t.Errorf("%q must be secret-bearing", key)
 		}
