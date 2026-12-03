@@ -17,6 +17,10 @@ import (
 //go:embed dashboard.html
 var dashboardHTML []byte
 
+// maxFaultBody bounds the /api/faults request body. The payload is a
+// single small JSON object; anything larger is refused rather than read.
+const maxFaultBody = 4 << 10
+
 // Handler builds the tool's HTTP surface: the self-contained dashboard
 // at /, the Prometheus exposition the dashboard reads at /metrics, the
 // live counters snapshot at /api/state, the fault-injection control at
@@ -57,8 +61,19 @@ func (d *Driver) Handler() http.Handler {
 			RevertRate *float64 `json:"revert_rate"`
 			LatencyMS  *int     `json:"latency_ms"`
 		}
-		body, err := io.ReadAll(r.Body)
-		if err != nil || json.Unmarshal(body, &req) != nil || req.Endpoint == "" {
+		// The control payload is a handful of numbers; anything bigger is
+		// a client bug or an attack, and unbounded reads would let a
+		// request pin process memory on an unauthenticated endpoint.
+		body, err := io.ReadAll(io.LimitReader(r.Body, maxFaultBody+1))
+		if err != nil {
+			http.Error(w, "bad request: unreadable body", http.StatusBadRequest)
+			return
+		}
+		if len(body) > maxFaultBody {
+			http.Error(w, "request body too large", http.StatusRequestEntityTooLarge)
+			return
+		}
+		if json.Unmarshal(body, &req) != nil || req.Endpoint == "" {
 			http.Error(w, "bad request: endpoint and fields required", http.StatusBadRequest)
 			return
 		}

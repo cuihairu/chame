@@ -10,7 +10,7 @@
 
 - [x] AUDIT-P3-2 [P3] 远端签名客户端接受明文 `http://` 无任何警告 — `infrastructure/signer/remote/remote.go` `validEndpoint`:非 loopback 的 `http://` 直接拒绝(`InvalidConfiguration`,拨号前失败),`https://` 不受限;loopback 判定 `127.0.0.0/8` + `[::1]` + `localhost`;新增 `TestNewRejectsPlaintextHTTPOffLoopback`/`TestValidEndpointSchemes`,34 包 ok + `make examples` exit 0
 
-- [ ] AUDIT-P3-3 [P3] txload `/api/faults` 请求体无上限
+- [x] AUDIT-P3-3 [P3] txload `/api/faults` 请求体无上限 — `tools/txload/http.go`:`io.LimitReader` 封顶 4KiB(`maxFaultBody`),超限回 413;新增 `TestHandlerFaultsBodyLimit`(超限合法 JSON 旧码实测返回 200),34 包 ok + `make examples` exit 0
 
 规格来源：[docs/design/chame-spec.md](docs/design/chame-spec.md)。验收以实际证据为准：每项完成条目保留一条证据行（commit hash + 测试数）。
 

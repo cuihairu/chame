@@ -1,9 +1,12 @@
 package txload
 
 import (
+	"bytes"
 	"context"
 	"net"
 	"net/http"
+	"net/http/httptest"
+	"strings"
 	"sync"
 	"testing"
 	"time"
@@ -202,6 +205,40 @@ func TestHandlerServesDashboardAndMetrics(t *testing.T) {
 	state := waitOK("/api/state", 100)
 	_ = state.Body.Close()
 	<-runDone
+}
+
+// TestHandlerFaultsBodyLimit pins that /api/faults refuses oversized
+// bodies instead of reading them unbounded: an unauthenticated control
+// endpoint must not let one request pin process memory (audit finding,
+// tools/txload/http.go:60).
+func TestHandlerFaultsBodyLimit(t *testing.T) {
+	d := selfHosted(t, devchain.Faults{})
+	srv := httptest.NewServer(d.Handler())
+	t.Cleanup(srv.Close)
+
+	good := []byte(`{"endpoint":"` + d.cfg.Endpoints[0] + `","latency_ms":5}`)
+	resp, err := srv.Client().Post(srv.URL+"/api/faults", "application/json", bytes.NewReader(good))
+	if err != nil {
+		t.Fatalf("post: %v", err)
+	}
+	_ = resp.Body.Close()
+	if resp.StatusCode != 200 {
+		t.Fatalf("small body: status = %d, want 200", resp.StatusCode)
+	}
+
+	// Valid JSON that is still over the limit: before the bound this
+	// body was read whole and answered 200, since unknown keys are
+	// ignored by Unmarshal.
+	big := []byte(`{"endpoint":"` + d.cfg.Endpoints[0] + `","pad":"` +
+		strings.Repeat("a", maxFaultBody+1) + `"}`)
+	resp, err = srv.Client().Post(srv.URL+"/api/faults", "application/json", bytes.NewReader(big))
+	if err != nil {
+		t.Fatalf("post: %v", err)
+	}
+	_ = resp.Body.Close()
+	if resp.StatusCode != http.StatusRequestEntityTooLarge {
+		t.Fatalf("oversized body: status = %d, want %d", resp.StatusCode, http.StatusRequestEntityTooLarge)
+	}
 }
 
 // TestHandlerHealthzBeforeRun ensures /healthz never panics when the
