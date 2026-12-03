@@ -114,7 +114,8 @@ type errorBody struct {
 }
 
 // New dials the service, pins its descriptor and allow-list (spec §12.3:
-// 签名器应能限制可用网络和账户), and returns the client. An unreachable
+// a signer must be able to restrict the networks and accounts it will
+// sign for), and returns the client. An unreachable
 // service is a network error; a self-description the signer contract
 // rejects — empty name, malformed entries, family-mismatched or duplicated
 // accounts — is a configuration error the operator must fix before the
@@ -172,8 +173,9 @@ func (c *Client) Accounts() []signer.AccountRef { return c.allow.Accounts() }
 
 // Sign asks the service for one signature. The request is validated and
 // checked against the pinned descriptor and allow-list before any dial:
-// nothing unsupported or unauthorized leaves the process (spec §12.3: 不得
-// 仅凭调用方提供的任意数据就被认为授权成功).
+// nothing unsupported or unauthorized leaves the process (spec §12.3:
+// authorization must never succeed on arbitrary caller-supplied data
+// alone).
 func (c *Client) Sign(ctx context.Context, req signer.Request) (signer.Signed, error) {
 	const op = "signer.remote.sign"
 	if err := ctx.Err(); err != nil {

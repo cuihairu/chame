@@ -9,9 +9,10 @@ import (
 	"github.com/cuihairu/chame/core/identifiers"
 )
 
-// OwnerKind says what controls an address (spec §13.1: 不要把"地址"与
-// "私钥账户"视为同一个概念；某些链上账户可以是外部拥有账户、程序控制
-// 账户或合约账户). OwnerUnknown is explicit: an adapter that cannot
+// OwnerKind says what controls an address (spec §13.1: an "address" and
+// a "keyed account" are not the same concept; on some chains an account
+// can be externally owned, program-controlled, or a contract account).
+// OwnerUnknown is explicit: an adapter that cannot
 // tell keeps the uncertainty instead of guessing.
 type OwnerKind string
 
@@ -43,8 +44,8 @@ func (k OwnerKind) Valid() bool {
 	}
 }
 
-// Detail is one chain-specific account attribute (spec §13.1: 链特有的
-// 账户信息). Adapters fill it with what their chain reports — data
+// Detail is one chain-specific account attribute (spec §13.1:
+// chain-specific account information). Adapters fill it with what their chain reports — data
 // length and owner program on Solana, code presence on EVM — and
 // consumers read it opaquely: the framework never normalizes it.
 type Detail struct {
@@ -61,7 +62,7 @@ type Account struct {
 	// Owner classifies what controls the address.
 	Owner OwnerKind
 	// NativeBalance is the native-asset balance when the adapter reports
-	// it with the account (§13.1: 账户余额). Nil when the adapter has no
+	// it with the account (§13.1: account balance). Nil when the adapter has no
 	// balance to report for this address; callers use Balance.
 	NativeBalance *identifiers.Amount
 	// Details are the chain-specific attributes.
@@ -115,12 +116,12 @@ var ErrAccountNotFound = errors.New("account: the chain reports no account for t
 type Provider interface {
 	// Network returns the logical network identity.
 	Network() identifiers.NetworkID
-	// Account queries one address (§13.1: 账户查询), including chain-
+	// Account queries one address (§13.1: account queries), including chain-
 	// specific details. It returns ErrAccountNotFound when the chain
 	// reports no account for the address.
 	Account(ctx context.Context, address identifiers.Address) (Account, error)
 	// Balance returns the native-asset balance of one address
-	// (§13.1: 账户余额). Token balances belong to the asset capability
+	// (§13.1: account balance). Token balances belong to the asset capability
 	// (spec §13.2).
 	Balance(ctx context.Context, address identifiers.Address) (identifiers.Amount, error)
 	// Healthy reports whether the network connection is usable.
@@ -128,7 +129,7 @@ type Provider interface {
 }
 
 // ManagedBySigner reports whether the given signer manages the address's
-// keys (spec §13.1: 账户是否由某个 Signer 管理). The answer comes from
+// keys (spec §13.1: whether an account is managed by a given signer). The answer comes from
 // the signer's own allow-list (spec §12.3), not from any claim in an
 // Account record: an address is signer-managed exactly when it appears
 // in that signer's permitted accounts.

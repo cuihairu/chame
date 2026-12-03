@@ -52,7 +52,8 @@ func NewLocalDevSigner(env string, key ed25519.PrivateKey, accounts ...signer.Ac
 	}
 	// The key is ed25519: every allowed pair is a Solana pair. A ref of
 	// another family would authorize signatures this key cannot answer
-	// for (spec §12.3: 签名器应能限制可用网络和账户).
+	// for (spec §12.3: a signer must be able to restrict the networks
+	// and accounts it will sign for).
 	for _, ref := range list {
 		if ref.Network.Family != identifiers.FamilySolana {
 			return nil, fmt.Errorf("solana: local development signer: account ref family %s does not match the solana key", ref.Network.Family)

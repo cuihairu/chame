@@ -9,7 +9,8 @@ import (
 	"gopkg.in/yaml.v3"
 )
 
-// Source says where a setting came from (spec §5.1: 配置来源追踪).
+// Source says where a setting came from (spec §5.1: configuration source
+// tracking).
 type Source uint8
 
 const (

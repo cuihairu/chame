@@ -8,8 +8,8 @@ import (
 	"golang.org/x/crypto/sha3"
 )
 
-// TestSigner is the deterministic test-only signer (spec §12.2: 测试专用
-// 签名器). Its signatures are SHA3-256 digests over the request identity
+// TestSigner is the deterministic test-only signer (spec §12.2: a signer
+// reserved for tests). Its signatures are SHA3-256 digests over the request identity
 // and payload: stable across runs, cheap to assert on, and different per
 // account — but they are not valid signatures for any chain and verify
 // nowhere. It exists so framework tests, examples, and wiring checks run

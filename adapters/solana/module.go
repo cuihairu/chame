@@ -73,7 +73,7 @@ func (a *Adapter) Supported(name capability.Name) bool {
 
 // UnsupportedCapability returns the explicit error for a capability the
 // adapter does not provide, so a caller gets a contract instead of a
-// silent no-op (ADR-0003, spec §8 验收). It reports every name not in
+// silent no-op (ADR-0003, spec §8 acceptance criteria). It reports every name not in
 // Capabilities, whatever the caller's intent.
 func (a *Adapter) UnsupportedCapability(name capability.Name) error {
 	if !name.Valid() {

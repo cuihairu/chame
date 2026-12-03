@@ -283,7 +283,8 @@ func (n *Network) Settle(ctx context.Context, tx txmodel.Transaction, outcome tx
 	// intent that pinned its own nonce. Submitted and Abandon can report
 	// nothing else today; a future category surfaces on the error counter
 	// AND on the diagnostic log with the sender and nonce an operator
-	// needs to locate it (spec §15.1: 操作阶段、错误类别、网络标识).
+	// needs to locate it (spec §15.1: operation phase, error category,
+	// network identity).
 	var settleErr error
 	switch outcome {
 	case txmodel.SettleBroadcast:

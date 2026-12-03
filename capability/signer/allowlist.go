@@ -6,8 +6,9 @@ import (
 	"github.com/cuihairu/chame/core/identifiers"
 )
 
-// AccountRef is one allowed (network, account) pair (spec §12.3: 签名器
-// 应能限制可用网络和账户). The address family must match the network
+// AccountRef is one allowed (network, account) pair (spec §12.3: a
+// signer must be able to restrict the networks and accounts it will
+// sign for). The address family must match the network
 // family: an EVM key never signs for a Solana network.
 type AccountRef struct {
 	Network identifiers.NetworkID
@@ -42,7 +43,8 @@ func (a AccountRef) Validate() error {
 // for (spec §12.3). An empty list allows nothing: a signer without
 // configured accounts refuses every request rather than signing whatever
 // it is asked — business modules never gain signing rights implicitly
-// (spec §12.3: 游戏业务模块不应自动获得所有签名权限).
+// (spec §12.3: game business modules must not automatically receive
+// every signing permission).
 type AllowList []AccountRef
 
 // Validate rejects malformed references and duplicates.

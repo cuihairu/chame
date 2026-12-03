@@ -89,7 +89,7 @@ func (s TransactionStatus) Terminal() bool {
 }
 
 // Uncertain reports whether the status expresses an unresolved outcome
-// (spec §22: 交易状态能够表达不确定性).
+// (spec §22: transaction status can express uncertainty).
 func (s TransactionStatus) Uncertain() bool {
 	return s == TxUnknown || s == TxReorged
 }

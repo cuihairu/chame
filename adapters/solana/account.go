@@ -84,7 +84,7 @@ func (p *AccountProvider) Account(ctx context.Context, address identifiers.Addre
 }
 
 // Balance reports the native-asset balance in lamports (spec §13.1:
-// 账户余额). Token balances belong to the asset capability (spec §13.2).
+// account balance). Token balances belong to the asset capability (spec §13.2).
 // The chain reports zero for an address that has never been funded
 // rather than failing the query.
 func (p *AccountProvider) Balance(ctx context.Context, address identifiers.Address) (identifiers.Amount, error) {

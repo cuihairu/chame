@@ -8,8 +8,8 @@ import (
 	"github.com/cuihairu/chame/core/identifiers"
 )
 
-// SignatureType names a signing scheme (spec §12.1: 适配器明确它支持
-// 的签名类型). The set is open: the constants below are the well-known
+// SignatureType names a signing scheme (spec §12.1: adapters state
+// explicitly which signature types they support). The set is open: the constants below are the well-known
 // schemes, and adapters may declare their own following the same shape
 // rules (lowercase, digits, dashes; at most 63 characters).
 type SignatureType string
@@ -35,7 +35,7 @@ const (
 func (t SignatureType) Valid() bool { return validName(string(t)) }
 
 // Format names a transaction encoding a signer understands (spec §12.1:
-// 交易格式). A signer that cannot sign transactions lists none.
+// transaction formats). A signer that cannot sign transactions lists none.
 type Format string
 
 const (
@@ -52,7 +52,7 @@ const (
 func (f Format) Valid() bool { return validName(string(f)) }
 
 // AddressSource says where a signer's addresses come from (spec §12.1:
-// 地址来源). Callers use it to tell a key held by this process from an
+// address provenance). Callers use it to tell a key held by this process from an
 // identity an external service owns.
 type AddressSource string
 
@@ -153,7 +153,8 @@ func validName(s string) bool {
 // Errors reported by signers. Match with errors.Is.
 var (
 	// ErrUnauthorized marks a request outside the signer's allow-list
-	// (spec §12.3: 签名器应能限制可用网络和账户).
+	// (spec §12.3: a signer must be able to restrict the networks and
+	// accounts it will sign for).
 	ErrUnauthorized = errors.New("signer: request outside the allowed networks and accounts")
 	// ErrUnsupportedType marks a signature type the descriptor does not
 	// list.
@@ -162,11 +163,12 @@ var (
 	ErrInvalidRequest = errors.New("signer: invalid signing request")
 )
 
-// Request asks one signer for one signature (spec §12.3: 交易发起应
-// 明确目标网络和目标账户). The target network and account are explicit
-// on every request: nothing is inferred from the payload, and a payload
-// alone is never an authorization (spec §12.3: 不得仅凭调用方提供的
-// 任意数据就被认为授权成功).
+// Request asks one signer for one signature (spec §12.3: initiating a
+// transaction must name its target network and target account). The
+// target network and account are explicit on every request: nothing is
+// inferred from the payload, and a payload alone is never an
+// authorization (spec §12.3: authorization must never succeed on
+// arbitrary caller-supplied data alone).
 type Request struct {
 	// Network is the explicit target network.
 	Network identifiers.NetworkID

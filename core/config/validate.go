@@ -53,9 +53,10 @@ func (c Config) Validate() error {
 	}
 
 	// The transaction gate must stay off until signing support lands
-	// (spec §5.4: 交易功能启用但未配置所需签名能力 / 不安全的生产环境
-	// 默认配置 — signer configuration itself arrives with the
-	// transaction phase, so enabling the gate is unsafe today).
+	// (spec §5.4: transaction features enabled without the required
+	// signing capability configured, or unsafe production defaults —
+	// signer configuration itself arrives with the transaction phase,
+	// so enabling the gate is unsafe today).
 	if c.Transactions.Enabled {
 		return fmt.Errorf("config: transactions.enabled: transaction support ships in a later phase, keep it disabled")
 	}
@@ -63,7 +64,7 @@ func (c Config) Validate() error {
 }
 
 // claimName enforces unique logical network names across families
-// (spec §5.4: 重复的逻辑网络名称).
+// (spec §5.4: duplicate logical network names).
 func claimName(names map[string]string, name, family string) error {
 	if name == "" {
 		return fmt.Errorf("logical network name must not be empty")

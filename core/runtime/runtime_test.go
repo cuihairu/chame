@@ -412,8 +412,8 @@ func TestPerModuleStopTimeoutHonored(t *testing.T) {
 	_ = rt.Start(context.Background())
 	begin := time.Now()
 	err := rt.Stop(context.Background())
-	// The timeout is surfaced, never swallowed (spec §4.5: 未完成任务不能
-	// 被标记为成功).
+	// The timeout is surfaced, never swallowed (spec §4.5: unfinished
+	// work must not be marked as succeeded).
 	if err == nil || !strings.Contains(err.Error(), "slow") {
 		t.Fatalf("stop = %v, want error naming the timed-out module", err)
 	}

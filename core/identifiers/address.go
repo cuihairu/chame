@@ -28,7 +28,7 @@ func NewAddress(family ChainFamily, value string) (Address, error) {
 // NewEVMAddress validates an EVM address: 20 bytes in hex with optional
 // 0x prefix. Mixed-case values must carry a correct EIP-55 checksum;
 // all-lowercase and all-uppercase values are accepted as unchecksummed
-// forms (spec §6.3: 在适用时校验 EIP-55 格式).
+// forms (spec §6.3: validate the EIP-55 format where applicable).
 func NewEVMAddress(value string) (Address, error) {
 	a := Address{Family: FamilyEVM, Value: value}
 	if err := a.Validate(); err != nil {
@@ -38,7 +38,8 @@ func NewEVMAddress(value string) (Address, error) {
 }
 
 // NewSolanaAddress validates a Solana address: a base58 string decoding
-// to exactly 32 bytes (spec §6.3: 按其编码规则校验公钥表示).
+// to exactly 32 bytes (spec §6.3: validate public-key representations
+// against their encoding rules).
 func NewSolanaAddress(value string) (Address, error) {
 	a := Address{Family: FamilySolana, Value: value}
 	if err := a.Validate(); err != nil {

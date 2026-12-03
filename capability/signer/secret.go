@@ -1,9 +1,10 @@
 package signer
 
 // Secret carries key material through the system without letting it leak
-// into logs, errors, or serialized configuration (spec §12.3: 生产日志
-// 不得记录私钥、助记词或完整秘密材料；配置系统不应把密钥秘密作为普通
-// 字符串到处复制). Every rendering path — String, GoString, and text or
+// into logs, errors, or serialized configuration (spec §12.3: production
+// logs must not record private keys, mnemonics, or full secret material,
+// and the configuration system must not copy key secrets around as plain
+// strings). Every rendering path — String, GoString, and text or
 // JSON marshaling — is redacted; only Bytes exposes the material, to the
 // signer implementations that must use it. Configuration that wants to
 // reference a key does so by environment variable name or by wiring, not

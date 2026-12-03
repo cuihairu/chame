@@ -7,8 +7,8 @@ import (
 	"github.com/cuihairu/chame/core/identifiers"
 )
 
-// Detail is one chain-specific asset attribute (spec §13.2: 资产精度和
-// 元数据查询). Adapters fill it with what their chain reports — mint
+// Detail is one chain-specific asset attribute (spec §13.2: asset
+// precision and metadata queries). Adapters fill it with what their chain reports — mint
 // authority presence on Solana, protocol version on EVM — and consumers
 // read it opaquely: the framework never normalizes asset metadata
 // across chains.
@@ -66,11 +66,12 @@ type Provider interface {
 	// Network returns the logical network identity.
 	Network() identifiers.NetworkID
 	// Asset reports one asset's precision and metadata
-	// (§13.2: 资产精度和元数据查询, 资产标识与网络标识关联).
+	// (§13.2: asset precision and metadata queries, with asset
+	// identifiers tied to network identifiers).
 	Asset(ctx context.Context, id identifiers.AssetID) (AssetInfo, error)
 	// Balance returns holder's balance of id, in the asset's smallest
-	// unit with the asset's decimals (§13.2: 原生资产余额、EVM Token
-	// 余额、Solana SPL Token 余额). For SPL tokens the holder address is
+	// unit with the asset's decimals (§13.2: native-asset balances, EVM
+	// token balances, Solana SPL token balances). For SPL tokens the holder address is
 	// the token account: adapters do not resolve an owner wallet to an
 	// associated token account.
 	Balance(ctx context.Context, id identifiers.AssetID, holder identifiers.Address) (identifiers.Amount, error)

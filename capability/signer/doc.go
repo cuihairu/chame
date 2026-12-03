@@ -13,5 +13,6 @@
 // plus chain-local development signers in the adapters (spec §12.2); the
 // external signing service is a plug-in point through this same
 // contract, and a homegrown key custody system is deliberately out of
-// scope (spec §12.2: 不要在核心框架中直接实现复杂密钥托管).
+// scope (spec §12.2: complex key custody is not implemented directly in
+// the core framework).
 package signer

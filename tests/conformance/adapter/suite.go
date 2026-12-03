@@ -52,7 +52,7 @@ func runAddressFamily(t *testing.T, f Fixture) {
 	}
 }
 
-// runNativeBalance pins §16.2 金额不丢失精度: the native balance
+// runNativeBalance pins §16.2 (amounts must not lose precision): the native balance
 // round-trips exactly as the chain reports it, in the family's own
 // precision, with no float anywhere in the path.
 func runNativeBalance(t *testing.T, f Fixture) {
@@ -231,7 +231,7 @@ func runToken(t *testing.T, f Fixture) {
 	}
 }
 
-// runForeignKind pins §16.2 不支持的能力返回明确错误 at the asset level:
+// runForeignKind pins §16.2 (unsupported capabilities return an explicit error) at the asset level:
 // an asset kind owned by the other family answers with an explicit
 // unsupported error, not a chain call and not a guess.
 func runForeignKind(t *testing.T, f Fixture) {
@@ -268,7 +268,7 @@ func runUnhealthy(t *testing.T, f Fixture) {
 	}
 }
 
-// runClosed pins §16.2 关闭适配器后不再接受新请求: after Stop the
+// runClosed pins §16.2 (a stopped adapter accepts no new requests): after Stop the
 // adapter answers with a classified error, never a panic and never a
 // dial into closed endpoints.
 func runClosed(t *testing.T, f Fixture) {
@@ -293,7 +293,7 @@ func runClosed(t *testing.T, f Fixture) {
 	}
 }
 
-// runCancelled pins §16.2 取消上下文能够传递到 RPC 调用: a cancelled
+// runCancelled pins §16.2 (context cancellation reaches RPC calls): a cancelled
 // context aborts the call instead of reaching the endpoint.
 func runCancelled(t *testing.T, f Fixture) {
 	t.Helper()

@@ -70,8 +70,8 @@ func (a Amount) big() *big.Int {
 }
 
 // sameAsset reports whether two amounts denote the same asset with the
-// same precision; only then may they combine (spec §6.4: 不同资产的金额
-// 不可直接相加).
+// same precision; only then may they combine (spec §6.4: amounts of
+// different assets must not be added directly).
 func (a Amount) sameAsset(o Amount) bool {
 	return a.AssetID == o.AssetID && a.Decimals == o.Decimals
 }

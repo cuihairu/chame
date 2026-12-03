@@ -10,7 +10,8 @@ import (
 	"github.com/cuihairu/chame/core/identifiers"
 )
 
-// AuditEntry records one signing attempt (spec §12.3: 签名请求应可审计).
+// AuditEntry records one signing attempt (spec §12.3: signing requests
+// must be auditable).
 // It carries a digest of the payload — enough to correlate a signature
 // with the exact bytes — never the payload itself and never key material.
 type AuditEntry struct {
@@ -39,7 +40,8 @@ func PayloadDigest(payload []byte) string {
 }
 
 // WithAudit wraps a signer so every Sign call — allowed or denied —
-// produces one AuditEntry (spec §12.3: 签名请求应可审计). A nil hook
+// produces one AuditEntry (spec §12.3: signing requests must be
+// auditable). A nil hook
 // returns the signer unchanged; a nil clock uses the system clock.
 func WithAudit(s Signer, hook func(AuditEntry), now clock.Clock) Signer {
 	if hook == nil {

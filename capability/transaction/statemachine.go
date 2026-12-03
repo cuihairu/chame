@@ -25,7 +25,8 @@ package transaction
 // Rules the matrix encodes:
 //
 //   - Outcome uncertainty is a first-class status: timeouts and lost
-//     responses never produce failed (spec §14.3: 交易提交超时先对账).
+//     responses never produce failed (spec §14.3: reconcile first on
+//     transaction-submission timeout).
 //   - Terminal statuses are frozen.
 //   - No backwards movement except reorged -> unknown, which is a loss
 //     of certainty, not a rollback.

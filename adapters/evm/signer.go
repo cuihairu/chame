@@ -45,7 +45,8 @@ var _ signer.Signer = (*LocalDevSigner)(nil)
 
 // NewLocalDevSigner builds a development signer over one plaintext
 // secp256k1 key. env is the application environment: production is
-// refused (spec §12.4: 生产环境默认禁止明文私钥签名). The allow-list
+// refused (spec §12.4: production environments forbid plaintext
+// private-key signing by default). The allow-list
 // must contain the key's own address — a held key that signs for no
 // account is a wiring mistake, not a usable signer.
 func NewLocalDevSigner(env string, key *ecdsa.PrivateKey, accounts ...signer.AccountRef) (*LocalDevSigner, error) {
@@ -61,7 +62,8 @@ func NewLocalDevSigner(env string, key *ecdsa.PrivateKey, accounts ...signer.Acc
 	}
 	// The key is secp256k1: every allowed pair is an EVM pair. A ref of
 	// another family would authorize signatures this key cannot answer
-	// for (spec §12.3: 签名器应能限制可用网络和账户).
+	// for (spec §12.3: a signer must be able to restrict the networks
+	// and accounts it will sign for).
 	for _, ref := range list {
 		if ref.Network.Family != identifiers.FamilyEVM {
 			return nil, fmt.Errorf("evm: local development signer: account ref family %s does not match the evm key", ref.Network.Family)

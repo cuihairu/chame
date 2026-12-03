@@ -32,7 +32,8 @@ const (
 var ErrUnknownNonce = errors.New("evm: no open allocation for this nonce")
 
 // NonceReconcile is one account's classification after a chain refresh
-// (spec §7.5: 已提交但结果未知的交易 and 需要重新提交或人工处理的交易
+// (spec §7.5: transactions submitted with an unknown outcome, and
+// transactions needing resubmission or manual handling,
 // must be visible, not silently retried).
 type NonceReconcile struct {
 	// ChainNext is the chain's next unconsumed nonce as observed.
@@ -74,13 +75,14 @@ type NonceSnapshot struct {
 // Scope: this coordinator coordinates within one process. Its locks are
 // in-memory, so a multi-process deployment must either run a single
 // writer or back the coordinator with a shared store — the coordinator
-// itself does not solve cross-process races (spec §7.5: 单机内存锁不能
-// 解决跨进程竞争).
+// itself does not solve cross-process races (spec §7.5: an in-process
+// memory lock cannot resolve cross-process races).
 //
 // Failure discipline: a failed chain query never mutates state. The
 // coordinator never increments, resets, or reuses a nonce on timeout —
 // a stuck allocation stays visible for the operator instead of being
-// silently retried (spec §7.5: 不得在超时后盲目递增或重置 Nonce).
+// silently retried (spec §7.5: never blindly increment or reset a nonce
+// after a timeout).
 type NonceCoordinator struct {
 	net *Network
 
@@ -90,8 +92,8 @@ type NonceCoordinator struct {
 
 // senderNonces is one account's allocation ledger. The mutex is held
 // across the seeding query so two goroutines cannot both seed the
-// account (spec §7.5: 不能让多个 goroutine 各自读取链上 Nonce 后独立
-// 发送).
+// account (spec §7.5: multiple goroutines must not each read the
+// on-chain nonce and then send independently).
 type senderNonces struct {
 	mu sync.Mutex
 

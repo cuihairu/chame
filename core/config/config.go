@@ -58,7 +58,7 @@ type Chains struct {
 
 // Transactions holds the transaction feature gate. Transaction support
 // ships in a later phase; enabling it is rejected at validation until
-// then (spec §5.4: 不安全的生产环境默认配置).
+// then (spec §5.4: unsafe production defaults).
 type Transactions struct {
 	Enabled bool `yaml:"enabled"`
 }

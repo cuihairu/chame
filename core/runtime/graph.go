@@ -113,7 +113,8 @@ func (g *graph) startOrder() ([]*node, error) {
 		case black:
 			return nil
 		case grey:
-			// Spell out the loop for diagnostics (spec: 清晰的环路信息).
+			// Spell out the loop for diagnostics (spec: clear cycle
+			// reporting).
 			start := 0
 			for i, p := range path {
 				if p == name {

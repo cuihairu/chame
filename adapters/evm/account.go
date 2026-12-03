@@ -76,8 +76,8 @@ func (p *AccountProvider) Account(ctx context.Context, address identifiers.Addre
 	}, nil
 }
 
-// Balance reports the native-asset balance in wei (spec §13.1: 账户
-// 余额). Token balances belong to the asset capability (spec §13.2).
+// Balance reports the native-asset balance in wei (spec §13.1: account
+// balance). Token balances belong to the asset capability (spec §13.2).
 func (p *AccountProvider) Balance(ctx context.Context, address identifiers.Address) (identifiers.Amount, error) {
 	wei, err := p.net.BalanceAt(ctx, address)
 	if err != nil {

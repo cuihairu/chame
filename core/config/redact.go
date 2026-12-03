@@ -8,7 +8,8 @@ import (
 // RedactURL strips everything after the host from a URL, keeping scheme
 // and host only. RPC endpoints commonly carry API keys in query strings
 // or paths; logs and error messages must show the redacted form
-// (spec §5.4, §12: 日志中不得输出 API Key 等敏感内容).
+// (spec §5.4, §12: logs must not emit sensitive content such as API
+// keys).
 func RedactURL(raw string) string {
 	u, err := url.Parse(raw)
 	if err != nil || u.Host == "" {
